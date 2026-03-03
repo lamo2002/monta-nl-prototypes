@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monta AI: Natural Language UI Prototypes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            color: white;
+            padding: 60px 24px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #999;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: grid;
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: #1a1a1a;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-content {
+            padding: 28px;
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .card-letter {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #f5a623 0%, #e89b1c 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .card-info {
+            flex: 1;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            font-size: 15px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .card-hint {
+            font-size: 13px;
+            color: #999;
+            background: #f5f5f5;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .card-arrow {
+            font-size: 24px;
+            color: #ccc;
+            align-self: center;
+        }
+
+        .card:hover .card-arrow {
+            color: #f5a623;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .context-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 40px;
+        }
+
+        .context-box h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #f5a623;
+            margin-bottom: 10px;
+        }
+
+        .context-box p {
+            font-size: 15px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">⬡</div>
+            <h1>Natural Language UI Prototypes</h1>
+            <p class="subtitle">Three approaches for letting operators describe what they need in plain language instead of clicking through filters.</p>
+        </div>
+
+        <div class="context-box">
+            <h3>Context</h3>
+            <p>These prototypes explore how natural language can be embedded into Monta Hub for filtering data, creating exports, and building views. The goal: AI that understands what you need, not a chatbot bolted on.</p>
+        </div>
+
+        <div class="cards">
+            <a href="approach-a-search.html" class="card">
+                <div class="card-content">
+                    <div class="card-letter">A</div>
+                    <div class="card-info">
+                        <div class="card-title">Enhanced Search Bar</div>
+                        <div class="card-description">
+                            The existing search bar accepts natural language queries. Type what you want, see interpreted filters appear below, then apply them.
+                        </div>
+                        <div class="card-hint">Try: "disconnected chargers in Munich"</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </a>
+
+            <a href="approach-b-filters.html" class="card">
+                <div class="card-content">
+                    <div class="card-letter">B</div>
+                    <div class="card-info">
+                        <div class="card-title">AI-First Filter Bar</div>
+                        <div class="card-description">
+                            The filter bar IS the AI input. Describe what you need, and filter chips appear showing what AI understood. Edit them manually if needed.
+                        </div>
+                        <div class="card-hint">Try: "public chargers offline in Germany"</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </a>
+
+            <a href="approach-c-sidebar-table.html" class="card">
+                <div class="card-content">
+                    <div class="card-letter">C</div>
+                    <div class="card-info">
+                        <div class="card-title">Sidebar Generates Table</div>
+                        <div class="card-description">
+                            Keep the AI sidebar, but make it generate table previews directly. Ask a question, see results inline, then apply to main view or export.
+                        </div>
+                        <div class="card-hint">Try: "DC fast chargers by utilization"</div>
+                    </div>
+                    <div class="card-arrow">→</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="footer">
+            Monta Product Team • March 2026
+        </div>
+    </div>
+</body>
+</html>

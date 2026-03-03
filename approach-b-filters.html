@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approach B: AI-First Filter Bar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left: 3px solid #f5a623;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            padding: 30px 40px;
+            background: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #1a1a1a;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 30px;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 0;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .tab.active {
+            color: #1a1a1a;
+            border-bottom-color: #1a1a1a;
+            font-weight: 500;
+        }
+
+        /* Alert card */
+        .alert-card {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .alert-card-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .alert-card-value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        /* AI-FIRST FILTER BAR - THE KEY FEATURE */
+        .ai-filter-bar {
+            background: linear-gradient(to right, #fefefe, #fafafa);
+            border: 2px solid #e8e8e8;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .ai-filter-bar:focus-within {
+            border-color: #f5a623;
+            box-shadow: 0 0 0 4px rgba(245, 166, 35, 0.1);
+        }
+
+        .ai-input-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-sparkle {
+            font-size: 20px;
+            color: #f5a623;
+        }
+
+        .ai-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            outline: none;
+            color: #1a1a1a;
+        }
+
+        .ai-input::placeholder {
+            color: #999;
+        }
+
+        .ai-submit {
+            background: #1a1a1a;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .ai-submit:hover {
+            background: #333;
+        }
+
+        .ai-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Filter chips row */
+        .filter-chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
+            align-items: center;
+        }
+
+        .filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: #f0f7ff;
+            border: 1px solid #d0e3ff;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1a5dc8;
+            animation: chipAppear 0.3s ease;
+        }
+
+        @keyframes chipAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .filter-chip .chip-remove {
+            cursor: pointer;
+            opacity: 0.6;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .filter-chip .chip-remove:hover {
+            opacity: 1;
+        }
+
+        .add-filter-btn {
+            padding: 8px 14px;
+            background: white;
+            border: 1px dashed #ccc;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .add-filter-btn:hover {
+            border-color: #999;
+            color: #333;
+        }
+
+        .clear-all-btn {
+            padding: 8px 14px;
+            background: transparent;
+            border: none;
+            font-size: 13px;
+            color: #999;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        .clear-all-btn:hover {
+            color: #666;
+        }
+
+        /* Results indicator */
+        .results-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .results-count {
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        .results-action {
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .results-action:hover {
+            background: #eee;
+            color: #333;
+        }
+
+        /* Table */
+        .table-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            background: #fafafa;
+            font-weight: 500;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr.filtered-in {
+            background: #fffde7;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-disconnected {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-available {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-charging {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* Demo controls */
+        .demo-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .demo-banner h3 {
+            font-weight: 600;
+        }
+
+        .demo-banner p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .demo-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .demo-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .demo-nav a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .demo-nav a.current {
+            background: white;
+            color: #667eea;
+        }
+
+        .hint {
+            background: #fffde7;
+            border: 1px solid #fff59d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #5d4037;
+        }
+
+        /* Loading state */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 6px;
+            height: 6px;
+            background: #666;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo navigation -->
+    <div class="demo-banner">
+        <div>
+            <h3>Approach B: AI-First Filter Bar</h3>
+            <p>The filter bar IS the AI input. Chips show what AI understood.</p>
+        </div>
+        <div class="demo-nav">
+            <a href="approach-a-search.html">A: Search</a>
+            <a href="approach-b-filters.html" class="current">B: AI Filters</a>
+            <a href="approach-c-sidebar-table.html">C: Sidebar Table</a>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">⬡ Monta</div>
+            <nav>
+                <div class="nav-item">🔍 Search</div>
+                <div class="nav-item">📊 Dashboard</div>
+                <div class="nav-item">💳 Payment & Billing</div>
+                <div class="nav-item">👥 Customer Relations</div>
+                <div class="nav-item">👤 Users</div>
+                <div class="nav-item">⚙️ Global Configurations</div>
+                <div class="nav-item">🏢 Teams</div>
+                <div class="nav-item active">⚡ Charge points</div>
+                <div class="nav-item">🔌 Charge sessions</div>
+                <div class="nav-item">🔔 Alerts</div>
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main">
+            <div class="header">
+                <h1>Charge points</h1>
+                <div class="header-actions">
+                    <button class="btn btn-outline">Export ↗</button>
+                    <button class="btn btn-primary">Add ▾</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active">Charge points (14,777)</div>
+                <div class="tab">Charging sites (959)</div>
+                <div class="tab">Insights</div>
+            </div>
+
+            <div class="alert-card">
+                <div class="alert-card-label">Alerts in the last 24 hours ⓘ</div>
+                <div class="alert-card-value">106</div>
+            </div>
+
+            <div class="hint">
+                👆 <strong>Try it:</strong> Type "public chargers offline in Germany" and press Enter or click "Ask AI"
+            </div>
+
+            <!-- AI-First Filter Bar -->
+            <div class="ai-filter-bar">
+                <div class="ai-input-row">
+                    <span class="ai-sparkle">✨</span>
+                    <input
+                        type="text"
+                        class="ai-input"
+                        id="aiInput"
+                        placeholder="Describe what you're looking for... e.g. &quot;public chargers offline in Germany&quot;"
+                    >
+                    <button class="ai-submit" id="aiSubmit" onclick="processQuery()">
+                        Ask AI ↵
+                    </button>
+                </div>
+
+                <div class="filter-chips-row" id="filterChipsRow" style="display: none;">
+                    <!-- Chips will be added here dynamically -->
+                </div>
+            </div>
+
+            <!-- Results indicator -->
+            <div class="results-indicator" id="resultsIndicator">
+                <span>Showing <span class="results-count" id="resultsCount">14,777</span> charge points</span>
+                <div class="results-actions" id="resultsActions" style="display: none;">
+                    <button class="results-action" onclick="exportFiltered()">📥 Export these</button>
+                    <button class="results-action" onclick="createAlert()">🔔 Alert me</button>
+                    <button class="results-action" onclick="saveView()">💾 Save view</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>☐</th>
+                            <th>Charge point</th>
+                            <th>Charging site</th>
+                            <th>Status</th>
+                            <th>Accessibility</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000100</strong><br>
+                                <small style="color:#666">Lissi-Kaeser-Str 22, 80797, München, Germany</small>
+                            </td>
+                            <td>#3772 | Lissi-Kaeser-Str 22</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000102</strong><br>
+                                <small style="color:#666">Strandboulevarden 122, København, Denmark</small>
+                            </td>
+                            <td>#3089 | Banhof 1</td>
+                            <td><span class="status-badge status-available">Available</span></td>
+                            <td>Private</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000103</strong><br>
+                                <small style="color:#666">Banhof 1, 88299, Leutkirch, Germany</small>
+                            </td>
+                            <td>#3089 | Banhof 1</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Private</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000104</strong><br>
+                                <small style="color:#666">Marsstraße 4, 80335, München, Germany</small>
+                            </td>
+                            <td>#3772 | Lissi-Kaeser-Str 22</td>
+                            <td><span class="status-badge status-charging">Charging</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000108</strong><br>
+                                <small style="color:#666">Maximilianstraße 15, München, Germany</small>
+                            </td>
+                            <td>#4179 | Maximilianstraße</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const aiInput = document.getElementById('aiInput');
+        const aiSubmit = document.getElementById('aiSubmit');
+        const filterChipsRow = document.getElementById('filterChipsRow');
+        const resultsCount = document.getElementById('resultsCount');
+        const resultsActions = document.getElementById('resultsActions');
+        const tableBody = document.getElementById('tableBody');
+
+        let currentFilters = [];
+
+        // Query keyword mapping
+        const queryMappings = {
+            'public': { label: 'Accessibility = Public', field: 'access', value: 'public' },
+            'private': { label: 'Accessibility = Private', field: 'access', value: 'private' },
+            'disconnected': { label: 'Status = Disconnected', field: 'status', value: 'disconnected' },
+            'offline': { label: 'Status = Disconnected', field: 'status', value: 'disconnected' },
+            'available': { label: 'Status = Available', field: 'status', value: 'available' },
+            'charging': { label: 'Status = Charging', field: 'status', value: 'charging' },
+            'germany': { label: 'Country = Germany', field: 'country', value: 'germany' },
+            'denmark': { label: 'Country = Denmark', field: 'country', value: 'denmark' },
+            'munich': { label: 'City = München', field: 'city', value: 'munich' },
+            'münchen': { label: 'City = München', field: 'city', value: 'munich' },
+            'dc': { label: 'Type = DC Fast', field: 'type', value: 'dc' },
+            'ac': { label: 'Type = AC', field: 'type', value: 'ac' }
+        };
+
+        aiInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                processQuery();
+            }
+        });
+
+        function processQuery() {
+            const query = aiInput.value.toLowerCase();
+
+            if (query.length < 2) return;
+
+            // Show loading
+            aiSubmit.innerHTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+            aiSubmit.disabled = true;
+
+            // Simulate AI processing
+            setTimeout(() => {
+                currentFilters = [];
+
+                // Parse query for known keywords
+                Object.keys(queryMappings).forEach(keyword => {
+                    if (query.includes(keyword)) {
+                        const mapping = queryMappings[keyword];
+                        // Avoid duplicates
+                        if (!currentFilters.find(f => f.field === mapping.field)) {
+                            currentFilters.push(mapping);
+                        }
+                    }
+                });
+
+                renderFilters();
+
+                // Reset button
+                aiSubmit.innerHTML = 'Ask AI ↵';
+                aiSubmit.disabled = false;
+
+                // Clear input
+                aiInput.value = '';
+                aiInput.placeholder = 'Refine further or clear filters...';
+
+            }, 800);
+        }
+
+        function renderFilters() {
+            if (currentFilters.length === 0) {
+                filterChipsRow.style.display = 'none';
+                resultsActions.style.display = 'none';
+                resultsCount.textContent = '14,777';
+                highlightRows([]);
+                return;
+            }
+
+            filterChipsRow.style.display = 'flex';
+            resultsActions.style.display = 'flex';
+
+            let html = currentFilters.map((f, i) => `
+                <div class="filter-chip">
+                    ${f.label}
+                    <span class="chip-remove" onclick="removeFilter(${i})">×</span>
+                </div>
+            `).join('');
+
+            html += `<button class="add-filter-btn" onclick="focusInput()">+ Add filter</button>`;
+            html += `<button class="clear-all-btn" onclick="clearAll()">Clear all</button>`;
+
+            filterChipsRow.innerHTML = html;
+
+            // Update count (simulated)
+            const count = Math.floor(Math.random() * 500) + 50;
+            resultsCount.textContent = count.toLocaleString();
+
+            // Highlight matching rows (for demo)
+            highlightMatchingRows();
+        }
+
+        function highlightMatchingRows() {
+            const rows = tableBody.querySelectorAll('tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                let matches = true;
+
+                currentFilters.forEach(filter => {
+                    if (filter.value === 'public' && !text.includes('public')) matches = false;
+                    if (filter.value === 'private' && !text.includes('private')) matches = false;
+                    if (filter.value === 'disconnected' && !text.includes('disconnected')) matches = false;
+                    if (filter.value === 'germany' && !text.includes('germany')) matches = false;
+                });
+
+                if (matches && currentFilters.length > 0) {
+                    row.classList.add('filtered-in');
+                } else {
+                    row.classList.remove('filtered-in');
+                }
+            });
+        }
+
+        function removeFilter(index) {
+            currentFilters.splice(index, 1);
+            renderFilters();
+        }
+
+        function clearAll() {
+            currentFilters = [];
+            renderFilters();
+            aiInput.placeholder = 'Describe what you\'re looking for... e.g. "public chargers offline in Germany"';
+        }
+
+        function focusInput() {
+            aiInput.focus();
+        }
+
+        function exportFiltered() {
+            alert(`Export dialog would open with ${currentFilters.length} filters pre-applied.`);
+        }
+
+        function createAlert() {
+            alert('Alert creation would open with these conditions:\n\n' +
+                currentFilters.map(f => '• ' + f.label).join('\n'));
+        }
+
+        function saveView() {
+            const name = prompt('Name this view:', 'My filtered view');
+            if (name) {
+                alert(`View "${name}" saved!`);
+            }
+        }
+    </script>
+</body>
+</html>

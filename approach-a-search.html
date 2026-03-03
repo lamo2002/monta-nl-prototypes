@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approach A: Enhanced Search Bar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #1a1a1a;
+            color: white;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            border-left: 3px solid #f5a623;
+        }
+
+        /* Main content */
+        .main {
+            flex: 1;
+            padding: 30px 40px;
+            background: white;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #e0e0e0;
+            color: #1a1a1a;
+        }
+
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 30px;
+            border-bottom: 1px solid #e0e0e0;
+            margin-bottom: 25px;
+        }
+
+        .tab {
+            padding: 12px 0;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+        }
+
+        .tab.active {
+            color: #1a1a1a;
+            border-bottom-color: #1a1a1a;
+            font-weight: 500;
+        }
+
+        /* Alert card */
+        .alert-card {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .alert-card-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .alert-card-value {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        /* Filter row */
+        .filter-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dropdown {
+            padding: 10px 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ENHANCED SEARCH - THE KEY FEATURE */
+        .search-container {
+            position: relative;
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #f5a623;
+            box-shadow: 0 0 0 3px rgba(245, 166, 35, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        /* AI Suggestion Dropdown */
+        .ai-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            padding: 16px;
+            display: none;
+            z-index: 100;
+        }
+
+        .ai-dropdown.visible {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .ai-sparkle {
+            color: #f5a623;
+        }
+
+        .ai-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .ai-filter-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: #f0f7ff;
+            border: 1px solid #d0e3ff;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1a5dc8;
+        }
+
+        .ai-filter-chip .remove {
+            cursor: pointer;
+            opacity: 0.6;
+            font-size: 16px;
+        }
+
+        .ai-filter-chip .remove:hover {
+            opacity: 1;
+        }
+
+        .ai-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+
+        .ai-action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.15s;
+        }
+
+        .ai-action-btn.primary {
+            background: #1a1a1a;
+            color: white;
+        }
+
+        .ai-action-btn.primary:hover {
+            background: #333;
+        }
+
+        .ai-action-btn.secondary {
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+
+        .ai-action-btn.secondary:hover {
+            background: #eee;
+        }
+
+        /* Table */
+        .table-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            background: #fafafa;
+            font-weight: 500;
+            font-size: 13px;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-disconnected {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .status-available {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-charging {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        /* Demo controls */
+        .demo-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .demo-banner h3 {
+            font-weight: 600;
+        }
+
+        .demo-banner p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .demo-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .demo-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .demo-nav a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .demo-nav a.current {
+            background: white;
+            color: #667eea;
+        }
+
+        .hint {
+            background: #fffde7;
+            border: 1px solid #fff59d;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #5d4037;
+        }
+    </style>
+</head>
+<body>
+    <!-- Demo navigation -->
+    <div class="demo-banner">
+        <div>
+            <h3>Approach A: Enhanced Search Bar</h3>
+            <p>The search bar accepts natural language and shows interpreted filters</p>
+        </div>
+        <div class="demo-nav">
+            <a href="approach-a-search.html" class="current">A: Search</a>
+            <a href="approach-b-filters.html">B: AI Filters</a>
+            <a href="approach-c-sidebar-table.html">C: Sidebar Table</a>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">⬡ Monta</div>
+            <nav>
+                <div class="nav-item">🔍 Search</div>
+                <div class="nav-item">📊 Dashboard</div>
+                <div class="nav-item">💳 Payment & Billing</div>
+                <div class="nav-item">👥 Customer Relations</div>
+                <div class="nav-item">👤 Users</div>
+                <div class="nav-item">⚙️ Global Configurations</div>
+                <div class="nav-item">🏢 Teams</div>
+                <div class="nav-item active">⚡ Charge points</div>
+                <div class="nav-item">🔌 Charge sessions</div>
+                <div class="nav-item">🔔 Alerts</div>
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="main">
+            <div class="header">
+                <h1>Charge points</h1>
+                <div class="header-actions">
+                    <button class="btn btn-outline">Export ↗</button>
+                    <button class="btn btn-primary">Add ▾</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active">Charge points (14,777)</div>
+                <div class="tab">Charging sites (959)</div>
+                <div class="tab">Insights</div>
+            </div>
+
+            <div class="alert-card">
+                <div class="alert-card-label">Alerts in the last 24 hours ⓘ</div>
+                <div class="alert-card-value">106</div>
+            </div>
+
+            <div class="hint">
+                👆 <strong>Try it:</strong> Click the search bar and type something like "disconnected chargers in Munich" or "public DC chargers offline"
+            </div>
+
+            <div class="filter-row">
+                <div class="dropdown">All accounts (2) ▾</div>
+
+                <!-- Enhanced Search Bar -->
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input
+                        type="text"
+                        class="search-input"
+                        id="searchInput"
+                        placeholder='Search or ask "show disconnected chargers in Munich"'
+                    >
+                    <div class="ai-dropdown" id="aiDropdown">
+                        <div class="ai-header">
+                            <span class="ai-sparkle">✨</span>
+                            <span>AI understood your query:</span>
+                        </div>
+                        <div class="ai-filters" id="aiFilters">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="ai-actions">
+                            <button class="ai-action-btn primary" onclick="applyFilters()">Apply filters</button>
+                            <button class="ai-action-btn secondary" onclick="exportThis()">Export this</button>
+                            <button class="ai-action-btn secondary" onclick="createAlert()">Create alert</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dropdown">Accessibility ▾</div>
+                <div class="dropdown">≡</div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>☐</th>
+                            <th>Charge point</th>
+                            <th>Charging site</th>
+                            <th>Status</th>
+                            <th>Accessibility</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000100</strong><br>
+                                <small style="color:#666">Lissi-Kaeser-Str 22, 80797, München</small>
+                            </td>
+                            <td>#3772 | Lissi-Kaeser-Str 22</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000102</strong><br>
+                                <small style="color:#666">Strandboulevarden 122, København</small>
+                            </td>
+                            <td>#3089 | Banhof 1</td>
+                            <td><span class="status-badge status-available">Available</span></td>
+                            <td>Private</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000103</strong><br>
+                                <small style="color:#666">Banhof 1, 88299, Leutkirch</small>
+                            </td>
+                            <td>#3089 | Banhof 1</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Private</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000104</strong><br>
+                                <small style="color:#666">Marsstraße 4, 80335, München</small>
+                            </td>
+                            <td>#3772 | Lissi-Kaeser-Str 22</td>
+                            <td><span class="status-badge status-charging">Charging</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                        <tr>
+                            <td>☐</td>
+                            <td>
+                                <strong>0000000108</strong><br>
+                                <small style="color:#666">Maximilianstraße 15, München</small>
+                            </td>
+                            <td>#4179 | Maximilianstraße</td>
+                            <td><span class="status-badge status-disconnected">Disconnected</span></td>
+                            <td>Public</td>
+                            <td>⋯</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const aiDropdown = document.getElementById('aiDropdown');
+        const aiFilters = document.getElementById('aiFilters');
+
+        // Sample query interpretations
+        const queryMappings = {
+            'disconnected': [
+                { label: 'Status = Disconnected', value: 'status:disconnected' }
+            ],
+            'munich': [
+                { label: 'Location contains "München"', value: 'location:munich' }
+            ],
+            'public': [
+                { label: 'Accessibility = Public', value: 'access:public' }
+            ],
+            'dc': [
+                { label: 'Charger type = DC', value: 'type:dc' }
+            ],
+            'offline': [
+                { label: 'Status = Disconnected', value: 'status:disconnected' }
+            ],
+            'germany': [
+                { label: 'Country = Germany', value: 'country:de' }
+            ]
+        };
+
+        let currentFilters = [];
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+
+            if (query.length < 3) {
+                aiDropdown.classList.remove('visible');
+                return;
+            }
+
+            // Find matching filters
+            currentFilters = [];
+            Object.keys(queryMappings).forEach(keyword => {
+                if (query.includes(keyword)) {
+                    currentFilters.push(...queryMappings[keyword]);
+                }
+            });
+
+            if (currentFilters.length > 0) {
+                renderFilters();
+                aiDropdown.classList.add('visible');
+            } else {
+                aiDropdown.classList.remove('visible');
+            }
+        });
+
+        searchInput.addEventListener('focus', () => {
+            if (currentFilters.length > 0) {
+                aiDropdown.classList.add('visible');
+            }
+        });
+
+        function renderFilters() {
+            aiFilters.innerHTML = currentFilters.map((f, i) => `
+                <div class="ai-filter-chip">
+                    ${f.label}
+                    <span class="remove" onclick="removeFilter(${i})">×</span>
+                </div>
+            `).join('');
+        }
+
+        function removeFilter(index) {
+            currentFilters.splice(index, 1);
+            if (currentFilters.length === 0) {
+                aiDropdown.classList.remove('visible');
+            } else {
+                renderFilters();
+            }
+        }
+
+        function applyFilters() {
+            alert('Filters applied! In a real implementation, the table would now be filtered.');
+            aiDropdown.classList.remove('visible');
+            searchInput.value = '';
+        }
+
+        function exportThis() {
+            alert('Export dialog would open with these filters pre-applied.');
+        }
+
+        function createAlert() {
+            alert('Alert creation dialog would open with these conditions pre-filled.');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-container')) {
+                aiDropdown.classList.remove('visible');
+            }
+        });
+    </script>
+</body>
+</html>
